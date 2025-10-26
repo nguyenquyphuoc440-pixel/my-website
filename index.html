@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SteppeMC — Server Bedwars Việt Nam [1.8.8-1.21]</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Cấu hình Tailwind với theme Aqua/Blue mới --><script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Poppins', 'sans-serif'],
+        },
+        colors: {
+          // New Colors: Aqua/Blue Theme
+          'mc-cyan': '#00FFFF',      // Primary Neon (Bright Aqua)
+          'mc-blue': '#0099FF',      // Electric Blue (Secondary Glow)
+          'mc-dark-blue': '#003366', // Deep Blue Accent
+          'mc-white': '#e0f7fa',     // Very light aqua/white text
+        },
+        boxShadow: {
+            // New Glow
+            'mc-glow': '0 0 25px rgba(0, 153, 255, 0.7)', // Blue glow
+        }
+      }
+    }
+  }
+</script>
+
+<style>
+    /* Reset & Custom Background */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+        font-family: 'Poppins', sans-serif;
+        color: #e0f7fa; /* mc-white */
+        position: relative;
+        overflow-x: hidden;
+        min-height: 100vh;
+    }
+
+    /* Background image & blur (fixed position) */
+    body::before {
+        content: "";
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        /* Giữ nguyên ảnh Minecraft shader tối màu */
+        background: url('https://c4.wallpaperflare.com/wallpaper/902/646/497/minecraft-shaders-hd-wallpaper-preview.jpg') center/cover no-repeat;
+        /* Áp dụng filter tối và mờ */
+        filter: blur(8px) brightness(0.4); 
+        z-index: -1;
+    }
+    
+    /* === NỀN QUỐC KỲ VIỆT NAM BAY PHẤP PHỚI (NEON XANH DƯƠNG) === */
+    .flag-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        perspective: 1000px;
+        z-index: -2;
+        overflow: hidden;
+        pointer-events: none;
+    }
+
+    .flag {
+        position: absolute;
+        width: 150vw; 
+        height: 100vh;
+        background-color: transparent; 
+        top: 0;
+        left: -20vw; 
+        transform-origin: 0% 50%;
+        animation: wave 10s ease-in-out infinite alternate;
+    }
+    
+    /* Vùng đỏ mờ -> Vùng xanh dương mờ (Đỏ là màu nền chính của cờ, nhưng ta làm glow xanh) */
+    .flag::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 40vh; 
+        height: 40vh;
+        /* BLUE GLOW */
+        box-shadow: 0 0 50px #0099FF, inset 0 0 30px #0077FF; 
+        background: #0077FF; 
+        opacity: 0.15; 
+        border-radius: 50%; 
+    }
+    
+    /* Ngôi sao vàng neon -> Ngôi sao CYANT neon */
+    .flag::after {
+        content: '★';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: #00FFFF; /* Cyan */
+        font-size: 30vh;
+        /* CYAN GLOW */
+        text-shadow: 0 0 20px #00FFFF, 0 0 40px #0099FF; 
+        opacity: 0.3; 
+        animation: starPulse 5s ease-in-out infinite alternate;
+    }
+
+    @keyframes starPulse {
+        0% { transform: translate(-50%, -50%) scale(1); opacity: 0.3; }
+        100% { transform: translate(-50%, -50%) scale(1.05); opacity: 0.4; }
+    }
+
+    @keyframes wave {
+        0% { transform: rotateY(0deg) translateX(0px); }
+        50% { transform: rotateY(10deg) translateX(30px); }
+        100% { transform: rotateY(0deg) translateX(0px); }
+    }
+    /* === END FLAG === */
+
+    /* Header Title Animation */
+    .title-sweep::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -150%;
+        width: 60%;
+        height: 100%;
+        background: linear-gradient(120deg, transparent 0%, rgba(255,255,255,0.6) 50%, transparent 100%);
+        transform: skewX(-25deg);
+        animation: sweep 4s infinite;
+    }
+
+    @keyframes sweep {
+        0% { left: -150%; }
+        60% { left: 150%; }
+        100% { left: 150%; }
+    }
+
+    /* Icon Server */
+    .header-image {
+        animation: pulseGlow 2s ease-in-out infinite alternate;
+    }
+    .header-image:hover {
+        box-shadow: 0 0 40px #00CCFF !important;
+    }
+
+    /* Glow Animations */
+    @keyframes pulseGlow {
+        0% { box-shadow: 0 0 25px #0099FFaa, 0 0 0px #00FFFF; }
+        50% { box-shadow: 0 0 40px #00CCFF, 0 0 20px #00FFFF; }
+        100% { box-shadow: 0 0 25px #0099FFaa, 0 0 0px #00FFFF; }
+    }
+
+    @keyframes glow {
+        from { text-shadow: 0 0 10px #0099FF, 0 0 20px #00FFFF; }
+        to { text-shadow: 0 0 25px #00CCFF, 0 0 40px #00FFFF; }
+    }
+
+    @keyframes textGlow {
+        0% { text-shadow: 0 0 8px #0099FF; }
+        100% { text-shadow: 0 0 15px #00FFFF, 0 0 25px #0099FF; }
+    }
+
+    .text-glow-footer a {
+        animation: textGlow 1.5s ease-in-out infinite alternate;
+    }
+    
+    /* Header h1 style */
+    header h1 {
+        color: #00FFFF; /* mc-cyan */
+        text-shadow: 0 0 15px #0099FF, 0 0 30px #00FFFF;
+    }
+    
+    header h1 span {
+        color: #00CCFF; /* Nhấn mạnh chữ MC màu xanh sáng */
+        text-shadow: 0 0 15px #0099FF, 0 0 25px #00CCFF;
+    }
+
+    /* Toast Notification (Simple message box instead of alert) */
+    .toast {
+        position: fixed;
+        bottom: 25px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(0, 153, 255, 0.95); /* Blue */
+        color: white;
+        padding: 10px 20px;
+        border-radius: 8px;
+        box-shadow: 0 0 15px #00FFFF; /* Cyan */
+        z-index: 100;
+        opacity: 0;
+        transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+    }
+
+</style>
+</head>
+<body class="bg-gray-900 bg-opacity-70">
+
+<!-- Waving Flag Background Container --><div class="flag-container">
+    <div class="flag"></div>
+</div>
+
+<header class="bg-black bg-opacity-75 text-center pt-16 pb-12 px-5 border-b-2 border-mc-blue/50">
+    <!-- Icon Server (Sử dụng màu nền xanh và chữ Cyan) --><!-- Đã thay thế đường dẫn ảnh server bằng URL bạn cung cấp --><img 
+        class="header-image mx-auto w-32 h-32 object-cover rounded-2xl border-4 border-mc-blue shadow-mc-glow transition-all hover:scale-105 hover:shadow-2xl" 
+        src="https://cdn.discordapp.com/attachments/1377121573961601034/1432139648372838511/Flag_of_Vietnam.svg.png?ex=68fff77c&is=68fea5fc&hm=b616062a888a1fa6e1da45bbeaf56d23f2e1392413241543b8e30b1950b6a64a&" 
+        alt="SteppeMC Icon"
+        onerror="this.onerror=null; this.src='https://placehold.co/128x128/000000/FFFFFF?text=Icon+Error';"
+    >
+    
+    <h1 
+        class="text-6xl md:text-7xl font-extrabold mt-6 mb-2 relative inline-block title-sweep"
+        style="animation: glow 2s ease-in-out infinite alternate;"
+    >
+        Steppe<span class="mc-glow">MC</span>
+    </h1>
+    <p class="text-xl text-mc-white/90">Server Bedwars Việt Nam — Phiên bản Java (1.8.8 - 1.21)</p>
+</header>
+
+<nav class="sticky top-0 z-10 bg-black bg-opacity-90 shadow-lg flex justify-center gap-6 md:gap-10 py-4 px-4 flex-wrap">
+    <a href="#gioithieu" class="text-mc-cyan font-semibold text-shadow-lg hover:text-mc-white transition duration-300" style="text-shadow: 0 0 8px #0099FF;">Giới thiệu</a>
+    <a href="#features" class="text-mc-cyan font-semibold text-shadow-lg hover:text-mc-white transition duration-300" style="text-shadow: 0 0 8px #0099FF;">Tính năng</a>
+    <a href="#rules" class="text-mc-cyan font-semibold text-shadow-lg hover:text-mc-white transition duration-300" style="text-shadow: 0 0 8px #0099FF;">Luật lệ</a>
+    <a href="#donate" class="text-mc-cyan font-semibold text-shadow-lg hover:text-mc-white transition duration-300" style="text-shadow: 0 0 8px #0099FF;">Nạp Tiền</a>
+    <a href="#join" class="text-mc-cyan font-semibold text-shadow-lg hover:text-mc-white transition duration-300" style="text-shadow: 0 0 8px #0099FF;">Tham gia</a>
+    <a href="[Link Discord của bạn]" target="_blank" class="text-mc-cyan font-semibold text-shadow-lg hover:text-mc-white transition duration-300" style="text-shadow: 0 0 8px #0099FF;">Discord</a>
+</nav>
+
+<!-- Giới thiệu Section --><section id="gioithieu" class="bg-black/60 backdrop-blur-sm rounded-xl max-w-4xl mx-auto my-8 md:my-10 p-6 md:p-8 shadow-2xl shadow-mc-blue/40 transition duration-500 hover:shadow-mc-cyan/60">
+    <h2 class="text-3xl font-bold text-mc-cyan mb-4 text-center" style="text-shadow: 0 0 15px #0099FF;">Giới Thiệu Server</h2>
+    <p class="text-center text-lg text-mc-white/90 leading-relaxed">
+        SteppeMC tự hào là máy chủ **Bedwars thuần Việt**, được xây dựng với mục tiêu mang đến trải nghiệm chiến đấu công bằng và tối ưu nhất cho cộng đồng game thủ Việt Nam.
+        <br>Chúng tôi cam kết **không có gian lận**, **không lag**, và luôn cập nhật nội dung mới mẻ, hấp dẫn!
+    </p>
+</section>
+
+<!-- Tính năng Section --><section id="features" class="bg-black/60 backdrop-blur-sm rounded-xl max-w-5xl mx-auto my-8 md:my-10 p-6 md:p-8 shadow-2xl shadow-mc-blue/40 transition duration-500 hover:shadow-mc-cyan/60">
+    <h2 class="text-3xl font-bold text-mc-cyan mb-8 text-center" style="text-shadow: 0 0 15px #0099FF;">Tại Sao Chọn SteppeMC?</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <!-- Card 1: Anti-Cheat --><div class="card bg-white/10 p-6 rounded-xl text-center transition-all duration-300 border border-mc-blue/30 hover:bg-mc-blue/20 hover:translate-y-[-5px] hover:shadow-2xl hover:shadow-mc-blue/70">
+            <svg class="icon w-10 h-10 mx-auto mb-4 text-mc-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 0 10px #0099FF);"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+            <h3 class="text-xl font-bold text-mc-cyan mb-2" style="text-shadow: 0 0 10px #0099FF;">Anti-Cheat Tuyệt Đối</h3>
+            <p class="text-mc-white/80">Hệ thống chống gian lận độc quyền, phát hiện và xử lý cheat ngay lập tức. Sân chơi công bằng là ưu tiên hàng đầu.</p>
+        </div>
+
+        <!-- Card 2: Low Ping --><div class="card bg-white/10 p-6 rounded-xl text-center transition-all duration-300 border border-mc-blue/30 hover:bg-mc-blue/20 hover:translate-y-[-5px] hover:shadow-2xl hover:shadow-mc-blue/70">
+            <svg class="icon w-10 h-10 mx-auto mb-4 text-mc-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 0 10px #0099FF);"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+            <h3 class="text-xl font-bold text-mc-cyan mb-2" style="text-shadow: 0 0 10px #0099FF;">Ping Thấp, Ổn Định</h3>
+            <p class="text-mc-white/80">Máy chủ đặt tại Việt Nam, đường truyền tối ưu, đảm bảo trải nghiệm Bedwars mượt mà, không giật lag.</p>
+        </div>
+
+        <!-- Card 3: Community --><div class="card bg-white/10 p-6 rounded-xl text-center transition-all duration-300 border border-mc-blue/30 hover:bg-mc-blue/20 hover:translate-y-[-5px] hover:shadow-2xl hover:shadow-mc-blue/70">
+            <svg class="icon w-10 h-10 mx-auto mb-4 text-mc-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 0 10px #0099FF);"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-2.37M11 20H4v-2a3 3 0 015-2.905M15 13a3 3 0 11-6 0 3 3 0 016 0zm6 0a3 3 0 11-6 0 3 3 0 016 0zM7 10a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+            <h3 class="text-xl font-bold text-mc-cyan mb-2" style="text-shadow: 0 0 10px #0099FF;">Cộng Đồng Lớn</h3>
+            <p class="text-mc-white/80">Kết nối với hàng ngàn người chơi cùng đam mê. Đội ngũ Staff hỗ trợ thân thiện, nhiệt tình 24/7.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Luật Lệ Section --><section id="rules" class="bg-black/60 backdrop-blur-sm rounded-xl max-w-5xl mx-auto my-8 md:my-10 p-6 md:p-8 shadow-2xl shadow-mc-blue/40 transition duration-500 hover:shadow-mc-cyan/60">
+    <h2 class="text-3xl font-bold text-mc-cyan mb-8 text-center" style="text-shadow: 0 0 15px #0099FF;">Luật Lệ Bắt Buộc</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Rule 1 --><div class="card bg-white/10 p-6 rounded-xl text-center border border-mc-blue/30">
+            <h3 class="text-xl font-bold text-mc-cyan mb-2" style="text-shadow: 0 0 10px #0099FF;">Nghiêm Cấm Hack/Cheat</h3>
+            <p class="text-mc-white/80">Vi phạm sẽ bị ban vĩnh viễn không cảnh báo. Không có ngoại lệ.</p>
+        </div>
+        <!-- Rule 2 --><div class="card bg-white/10 p-6 rounded-xl text-center border border-mc-blue/30">
+            <h3 class="text-xl font-bold text-mc-cyan mb-2" style="text-shadow: 0 0 10px #0099FF;">Tôn Trọng Tuyệt Đối</h3>
+            <p class="text-mc-white/80">Không Toxic, không xúc phạm, không kỳ thị người chơi khác hoặc Staff.</p>
+        </div>
+        <!-- Rule 3 --><div class="card bg-white/10 p-6 rounded-xl text-center border border-mc-blue/30">
+            <h3 class="text-xl font-bold text-mc-cyan mb-2" style="text-shadow: 0 0 10px #0099FF;">Không Quảng Cáo</h3>
+            <p class="text-mc-white/80">Cấm quảng cáo server khác, phát tán nội dung nhạy cảm trong game hoặc Discord.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Nạp Tiền / Donate Section --><section id="donate" class="bg-black/60 backdrop-blur-sm rounded-xl max-w-5xl mx-auto my-8 md:my-10 p-6 md:p-8 shadow-2xl shadow-mc-blue/40 transition duration-500 hover:shadow-mc-cyan/60">
+    <h2 class="text-3xl font-bold text-mc-cyan mb-4 text-center" style="text-shadow: 0 0 15px #0099FF;">Nạp Tiền & Ủng Hộ Server</h2>
+    <p class="text-center text-mc-white/90 mb-6">
+        Sự ủng hộ của bạn là nguồn động lực lớn nhất giúp SteppeMC duy trì và phát triển. Hãy chọn phương thức donate yêu thích của bạn!
+    </p>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <!-- Donate Card 1: MOMO (Sử dụng Cyan là chủ đạo) --><a href="[Link Momo của bạn]" target="_blank" class="card donate-card bg-black/80 p-6 rounded-xl text-center transition-all duration-300 border-2 border-mc-cyan shadow-2xl shadow-mc-cyan/50 hover:scale-[1.03] hover:bg-mc-cyan/10 hover:shadow-mc-cyan/80">
+            <div class="icon w-10 h-10 mx-auto mb-4 text-mc-cyan" style="filter: drop-shadow(0 0 10px #0099FF);">
+                <!-- SVG Icon for Card (Wallet/Payment) --><svg fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 16H8v-2h3v2zm0-4H8v-2h3v2zm0-4H8V8h3v2zm5 8h-3v-2h3v2zm0-4h-3v-2h3v2zm0-4h-3V8h3v2z"></path></svg>
+            </div>
+            <h3 class="text-xl font-bold text-mc-cyan mb-2" style="text-shadow: 0 0 15px #0099FF;">Nạp qua Ví MoMo</h3>
+            <p class="text-mc-white/90">Phương thức nạp nhanh chóng và tiện lợi nhất.</p>
+        </a>
+        
+        <!-- Donate Card 2: Thẻ Cào (Sử dụng Blue là chủ đạo) --><a href="[Link nạp thẻ cào của bạn]" target="_blank" class="card donate-card bg-black/80 p-6 rounded-xl text-center transition-all duration-300 border-2 border-mc-blue shadow-2xl shadow-mc-blue/50 hover:scale-[1.03] hover:bg-mc-blue/10 hover:shadow-mc-blue/80">
+            <div class="icon w-10 h-10 mx-auto mb-4 text-mc-blue" style="filter: drop-shadow(0 0 10px #0077FF);">
+                <!-- SVG Icon for Card (Phone/Sim) --><svg fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M16 1.01L8 1c-1.1 0-1.99.9-1.99 2v18c0 1.1.89 2 1.99 2h8c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM16 21H8v-1h8v1zm0-3H8V6h8v12zM9 4h6V3H9v1z"></path></svg>
+            </div>
+            <h3 class="text-xl font-bold text-mc-cyan mb-2" style="text-shadow: 0 0 15px #0099FF;">Nạp bằng Thẻ Cào</h3>
+            <p class="text-mc-white/90">Hỗ trợ tất cả các nhà mạng lớn tại Việt Nam.</p>
+        </a>
+        
+        <!-- Donate Card 3: Ngân Hàng (Giữ nguyên Blue/White) --><a href="[Link thông tin ngân hàng của bạn]" target="_blank" class="card donate-card bg-black/80 p-6 rounded-xl text-center transition-all duration-300 border-2 border-blue-400 shadow-2xl shadow-blue-400/50 hover:scale-[1.03] hover:bg-blue-400/10 hover:shadow-blue-400/80">
+            <div class="icon w-10 h-10 mx-auto mb-4 text-blue-400" style="filter: drop-shadow(0 0 10px #4a90e2);">
+                <!-- SVG Icon for Card (Bank) --><svg fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 3L2 12h3v8h14v-8h3L12 3zm4 15h-3v-5h-2v5H8v-7.81l4-3.6 4 3.6V18z"></path></svg>
+            </div>
+            <h3 class="text-xl font-bold text-mc-cyan mb-2" style="text-shadow: 0 0 15px #0099FF;">Chuyển Khoản Ngân Hàng</h3>
+            <p class="text-mc-white/90">Hỗ trợ nhanh chóng qua mọi ngân hàng trong nước.</p>
+        </a>
+    </div>
+</section>
+
+<!-- Cách Chơi Section (Java Only) --><section id="join" class="bg-black/60 backdrop-blur-sm rounded-xl max-w-lg mx-auto my-8 md:my-10 p-6 md:p-8 shadow-2xl shadow-mc-blue/40 transition duration-500 hover:shadow-mc-cyan/60 text-center">
+    <h2 class="text-3xl font-bold text-mc-cyan mb-4" style="text-shadow: 0 0 15px #0099FF;">Tham Gia Máy Chủ</h2>
+    <p class="mb-6 text-mc-white/90">
+        **SteppeMC chỉ hỗ trợ Minecraft Java Edition!** Hãy đảm bảo bạn đang sử dụng phiên bản chính xác để kết nối.
+    </p>
+    
+    <div class="bg-mc-blue/20 border border-mc-blue rounded-xl p-5 mb-5 shadow-inner shadow-mc-blue/30">
+        <h3 class="text-xl text-mc-cyan font-semibold mb-1">Địa chỉ IP:</h3>
+        <p id="ip-address" class="text-3xl font-extrabold text-white" style="text-shadow: 0 0 10px #00FFFF;">Steppe.mcviet.top</p>
+    </div>
+    
+    <div class="bg-black/50 rounded-xl p-4 mb-6">
+        <h3 class="text-md text-mc-blue font-semibold mb-1">Phiên bản Java hỗ trợ:</h3>
+        <p class="text-xl font-bold text-white">1.8.8 - 1.21</p>
+    </div>
+    
+    <!-- Button Copy IP (Gradient Blue/Cyan) --><button 
+        id="copy-ip" 
+        onclick="copyIP()"
+        class="bg-gradient-to-r from-mc-blue to-mc-cyan text-white font-bold py-3 px-8 rounded-full cursor-pointer shadow-xl shadow-mc-blue/50 transition-all duration-300 text-lg hover:from-mc-cyan hover:to-mc-blue/80 hover:shadow-mc-cyan/80 active:scale-95"
+    >
+        Copy IP: Steppe.mcviet.top
+    </button>
+</section>
+
+<footer class="bg-black/80 text-center py-5 px-4 text-mc-white/80 text-sm border-t-2 border-mc-blue/50">
+    © 2025 SteppeMC — Bedwars Server Việt Nam
+    <br>IP: <b>Steppe.mcviet.top</b> | <span class="text-glow-footer"><a href="[Link Discord của bạn]" target="_blank" class="text-mc-cyan font-semibold no-underline hover:text-white">Discord SteppeMC</a></span>
+</footer>
+
+<!-- Toast Notification --><div id="toast" class="toast"></div>
+
+<!-- JavaScript --><script>
+    // Hàm hiển thị Toast
+    function showToast(message) {
+        const toast = document.getElementById('toast');
+        if (toast) {
+            toast.textContent = message;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+    }
+    
+    // Hàm sao chép IP (sử dụng Toast thay vì alert)
+    function copyIP() {
+        const ip = "Steppe.mcviet.top";
+        
+        // Sử dụng document.execCommand('copy') cho môi trường iFrame
+        fallbackCopy(ip);
+    }
+    
+    // Hàm fallback sao chép IP
+    function fallbackCopy(text) {
+        // Tạo một input tạm thời
+        const input = document.createElement('input');
+        input.value = text;
+        
+        // Cần phải thêm input vào DOM để có thể chọn và copy
+        document.body.appendChild(input);
+        
+        // Chọn nội dung
+        input.select();
+        input.setSelectionRange(0, 99999); 
+        
+        let successful = false;
+        try {
+            successful = document.execCommand('copy');
+            if (successful) {
+                showToast("🧊 Đã copy IP: " + text);
+            } else {
+                showToast('Lỗi! Vui lòng copy thủ công.');
+            }
+        } catch (err) {
+            console.error('Không thể sao chép IP: ', err);
+            showToast('Lỗi! Không thể sao chép.');
+        }
+        
+        // Xóa input tạm thời
+        document.body.removeChild(input);
+    }
+</script>
+
+</body>
+</html>
